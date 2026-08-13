@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - GradePath{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <div class="page-header">
+        <h1><i class="fas fa-user"></i> My Profile</h1>
+        <p>Manage your account settings and preferences</p>
+    </div>
+
+    <div class="profile-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2>Account Information</h2>
+            </div>
+            <div class="card-body">
+                <div class="profile-info">
+                    <div class="info-item">
+                        <label>Username</label>
+                        <span>{{ user.username }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Member Since</label>
+                        <span>{{ user.created_at[:10] }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Academic Profile</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" class="profile-form">
+                    <div class="form-group">
+                        <label for="grade">
+                            <i class="fas fa-school"></i> Current Grade
+                        </label>
+                        <select id="grade" name="grade" required>
+                            <option value="9" {% if user.grade == 9 %}selected{% endif %}>Grade 9</option>
+                            <option value="10" {% if user.grade == 10 %}selected{% endif %}>Grade 10</option>
+                            <option value="11" {% if user.grade == 11 %}selected{% endif %}>Grade 11</option>
+                            <option value="12" {% if user.grade == 12 %}selected{% endif %}>Grade 12</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="career_interest">
+                            <i class="fas fa-briefcase"></i> Career Interest
+                        </label>
+                        <input type="text" id="career_interest" name="career_interest" 
+                               value="{{ user.career_interest|default('') }}" 
+                               placeholder="e.g., Engineering, Medicine, IT">
+                        <small>Optional - helps us personalise your recommendations</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Grade Information</h2>
+            </div>
+            <div class="card-body">
+                <div class="grade-info">
+                    {% if user.grade == 9 %}
+                    <p><strong>Grade 9 Focus:</strong> Discover your interests, understand your subjects, and explore career options.</p>
+                    {% elif user.grade == 10 %}
+                    <p><strong>Grade 10 Focus:</strong> Track your performance, build strong study habits, and start thinking about university.</p>
+                    {% elif user.grade == 11 %}
+                    <p><strong>Grade 11 Focus:</strong> Focus on university requirements, course matching, and improving weak subjects.</p>
+                    {% elif user.grade == 12 %}
+                    <p><strong>Grade 12 Focus:</strong> Final APS, university applications, and preparing for your future.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ university.name }} - GradePath{% endblock %}
+
+{% block content %}
+<div class="university-detail-page">
+    <div class="page-header">
+        <a href="{{ url_for('universities') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Universities
+        </a>
+        <h1><i class="fas fa-university"></i> {{ university.name }}</h1>
+        <p class="uni-subtitle">{{ university.province }} | {{ university.abbreviation }}</p>
+    </div>
+
+    {% if university.description %}
+    <div class="card">
+        <div class="card-body">
+            <p>{{ university.description }}</p>
+            {% if university.website %}
+            <a href="{{ university.website }}" target="_blank" class="btn btn-link">
+                <i class="fas fa-external-link-alt"></i> Visit Official Website
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header">
+            <h2><i class="fas fa-book"></i> Available Courses</h2>
+        </div>
+        <div class="card-body">
+            {% if course_matches %}
+            <div class="course-list">
+                {% for item in course_matches %}
+                <div class="course-item">
+                    <div class="course-info">
+                        <h3>{{ item.course.name }}</h3>
+                        <p class="course-faculty">{{ item.course.faculty }}</p>
+                        <p class="course-aps">Minimum APS: {{ item.course.minimum_aps }}</p>
+                    </div>
+                    <div class="course-match">
+                        <span class="match-score {% if item.match_score.score >= 70 %}match-high{% elif item.match_score.score >= 50 %}match-medium{% else %}match-low{% endif %}">
+                            {{ item.match_score.score }}%
+                        </span>
+                        <span class="match-label">Match</span>
+                    </div>
+                    <a href="{{ url_for('course_detail', course_id=item.course.id) }}" class="btn btn-link">
+                        View Details
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-text">No courses available yet</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <div>
+            <strong>Disclaimer:</strong> Requirements can change. Always confirm the latest requirements 
+            with the university before applying.
+        </div>
+    </div>
+</div>
+{% endblock %}

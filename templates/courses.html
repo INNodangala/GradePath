@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Courses - GradePath{% endblock %}
+
+{% block content %}
+<div class="courses-page">
+    <div class="page-header">
+        <h1><i class="fas fa-book"></i> University Courses</h1>
+        <p>Search and explore courses across South African universities</p>
+    </div>
+
+    <div class="search-filters">
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <input type="text" name="q" placeholder="Search courses..." 
+                       value="{{ query }}">
+            </div>
+            <div class="filter-group">
+                <select name="faculty">
+                    <option value="">All Faculties</option>
+                    <option value="Engineering" {% if faculty_filter == 'Engineering' %}selected{% endif %}>Engineering</option>
+                    <option value="Science" {% if faculty_filter == 'Science' %}selected{% endif %}>Science</option>
+                    <option value="Commerce" {% if faculty_filter == 'Commerce' %}selected{% endif %}>Commerce</option>
+                    <option value="Humanities" {% if faculty_filter == 'Humanities' %}selected{% endif %}>Humanities</option>
+                    <option value="Health Sciences" {% if faculty_filter == 'Health Sciences' %}selected{% endif %}>Health Sciences</option>
+                    <option value="Law" {% if faculty_filter == 'Law' %}selected{% endif %}>Law</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </form>
+    </div>
+
+    {% if courses %}
+    <div class="course-results">
+        <div class="results-header">
+            <p>Showing {{ courses|length }} course(s)</p>
+        </div>
+        
+        <div class="course-table">
+            <div class="table-header">
+                <span class="col-university">University</span>
+                <span class="col-course">Course</span>
+                <span class="col-faculty">Faculty</span>
+                <span class="col-aps">Min APS</span>
+                <span class="col-match">Match</span>
+                <span class="col-action"></span>
+            </div>
+            
+            {% for item in courses %}
+            <div class="table-row">
+                <span class="col-university">{{ item.course.university_name }}</span>
+                <span class="col-course">{{ item.course.name }}</span>
+                <span class="col-faculty">{{ item.course.faculty or 'N/A' }}</span>
+                <span class="col-aps">{{ item.course.minimum_aps }}</span>
+                <span class="col-match">
+                    <span class="match-badge {% if item.match_score.score >= 70 %}match-high{% elif item.match_score.score >= 50 %}match-medium{% else %}match-low{% endif %}">
+                        {{ item.match_score.score }}%
+                    </span>
+                </span>
+                <span class="col-action">
+                    <a href="{{ url_for('course_detail', course_id=item.course.id) }}" class="btn btn-link btn-sm">
+                        View
+                    </a>
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="fas fa-search"></i>
+            <h3>No Courses Found</h3>
+            <p>Try adjusting your search criteria</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

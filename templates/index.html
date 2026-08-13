@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}GradePath - Your Academic Journey{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Welcome to GradePath</h1>
+        <p class="hero-subtitle">Your personal academic guidance companion for South African high school learners</p>
+        
+        <div class="hero-features">
+            <div class="feature">
+                <i class="fas fa-chart-line"></i>
+                <h3>Track Your APS</h3>
+                <p>See how your Admission Point Score changes over time</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-university"></i>
+                <h3>Explore Universities</h3>
+                <p>Discover courses and admission requirements</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-briefcase"></i>
+                <h3>Career Guidance</h3>
+                <p>Find careers that match your strengths</p>
+            </div>
+        </div>
+
+        <div class="hero-cta">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">
+                Get Started <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary btn-large">
+                Sign In
+            </a>
+        </div>
+    </div>
+</div>
+
+<section class="how-it-works">
+    <h2>How GradePath Works</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h3>Create Your Profile</h3>
+            <p>Sign up and tell us about your grade and interests</p>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <h3>Enter Your Marks</h3>
+            <p>Add your subject marks and we'll calculate your APS</p>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <h3>Explore Your Options</h3>
+            <p>See which careers and university courses match you</p>
+        </div>
+        <div class="step">
+            <div class="step-number">4</div>
+            <h3>Plan Your Future</h3>
+            <p>Get personalised advice on what to improve</p>
+        </div>
+    </div>
+</section>
+
+<section class="grade-info">
+    <h2>Designed for Grades 9-12</h2>
+    <div class="grade-cards">
+        <div class="grade-card">
+            <h3>Grade 9</h3>
+            <p>Discover your interests and understand your subjects</p>
+        </div>
+        <div class="grade-card">
+            <h3>Grade 10</h3>
+            <p>Track your performance and explore careers</p>
+        </div>
+        <div class="grade-card">
+            <h3>Grade 11</h3>
+            <p>Focus on university requirements and course matching</p>
+        </div>
+        <div class="grade-card">
+            <h3>Grade 12</h3>
+            <p>Final APS, applications, and course eligibility</p>
+        </div>
+    </div>
+</section>
+
+<section class="disclaimer-section">
+    <div class="disclaimer-box">
+        <i class="fas fa-info-circle"></i>
+        <p>
+            <strong>Important:</strong> GradePath provides estimates and guidance only. 
+            Official university admission requirements always take priority. 
+            Always confirm the latest requirements with the university before applying.
+        </p>
+    </div>
+</section>
+{% endblock %}

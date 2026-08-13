@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Universities - GradePath{% endblock %}
+
+{% block content %}
+<div class="universities-page">
+    <div class="page-header">
+        <h1><i class="fas fa-university"></i> South African Universities</h1>
+        <p>Explore universities and find courses that match your profile</p>
+    </div>
+
+    <div class="search-bar">
+        <form method="GET" class="search-form">
+            <input type="text" name="q" placeholder="Search universities..." 
+                   value="{{ request.args.get('q', '') }}">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="university-grid">
+        {% for uni in universities %}
+        <a href="{{ url_for('university_detail', uni_id=uni.id) }}" class="university-card">
+            <div class="uni-header">
+                <h3>{{ uni.name }}</h3>
+                <span class="uni-abbr">{{ uni.abbreviation }}</span>
+            </div>
+            <div class="uni-details">
+                <p><i class="fas fa-map-marker-alt"></i> {{ uni.province }}</p>
+                {% if uni.description %}
+                <p class="uni-desc">{{ uni.description }}</p>
+                {% endif %}
+            </div>
+            <div class="uni-footer">
+                <span class="view-courses">View Courses <i class="fas fa-arrow-right"></i></span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

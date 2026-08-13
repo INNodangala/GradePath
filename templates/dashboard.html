@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GradePath{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="welcome-section">
+        <h1>Welcome back, {{ user.username }}!</h1>
+        <p>You're currently in <strong>Grade {{ user.grade }}</strong></p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- APS Card -->
+        <div class="card aps-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-line"></i> Your APS</h2>
+            </div>
+            <div class="card-body">
+                {% if aps_data %}
+                <div class="aps-display">
+                    <span class="aps-value">{{ aps_data.total_aps }}</span>
+                    <span class="aps-label">Total APS</span>
+                </div>
+                
+                <div class="aps-trend">
+                    {% if aps_trend.current and aps_trend.previous %}
+                    <p class="trend {% if aps_trend.trend == 'improving' %}trend-up{% elif aps_trend.trend == 'declining' %}trend-down{% endif %}">
+                        {% if aps_trend.improvement > 0 %}
+                        <i class="fas fa-arrow-up"></i> +{{ aps_trend.improvement }} from first result
+                        {% elif aps_trend.improvement < 0 %}
+                        <i class="fas fa-arrow-down"></i> {{ aps_trend.improvement }} from first result
+                        {% else %}
+                        <i class="fas fa-minus"></i> No change
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                    
+                    {% if aps_trend.highest %}
+                    <p class="stat">Highest: {{ aps_trend.highest }} | Best ever: {{ aps_trend.highest }}</p>
+                    {% endif %}
+                </div>
+                
+                <p class="aps-explanation">{{ explain_aps(aps_data.total_aps) }}</p>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-calculator"></i>
+                    <p>No APS calculated yet</p>
+                    <a href="{{ url_for('results') }}" class="btn btn-primary">Enter Your Marks</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Strong Subjects -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-star"></i> Strong Subjects</h2>
+            </div>
+            <div class="card-body">
+                {% if subject_analysis.strong %}
+                <ul class="subject-list">
+                    {% for subject, mark in subject_analysis.strong %}
+                    <li class="subject-item strong">
+                        <span class="subject-name">{{ subject }}</span>
+                        <span class="subject-mark">{{ mark }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">Enter your marks to see your strengths</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Subjects to Improve -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-arrow-up"></i> Subjects to Improve</h2>
+            </div>
+            <div class="card-body">
+                {% if subject_analysis.weak %}
+                <ul class="subject-list">
+                    {% for subject, mark in subject_analysis.weak %}
+                    <li class="subject-item weak">
+                        <span class="subject-name">{{ subject }}</span>
+                        <span class="subject-mark">{{ mark }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">All subjects are above 50%</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Career Matches -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-briefcase"></i> Career Matches</h2>
+            </div>
+            <div class="card-body">
+                {% if career_matches %}
+                <ul class="career-list">
+                    {% for match in career_matches %}
+                    <li class="career-item">
+                        <span class="career-name">{{ match.career }}</span>
+                        <span class="career-match">{{ match.match_percentage }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('careers') }}" class="btn btn-link">View All Careers</a>
+                {% else %}
+                <p class="empty-text">Enter marks to see career matches</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Course Matches -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-book"></i> Course Matches</h2>
+            </div>
+            <div class="card-body">
+                {% if course_matches %}
+                <ul class="course-list">
+                    {% for item in course_matches[:3] %}
+                    <li class="course-item">
+                        <div class="course-info">
+                            <span class="course-name">{{ item.course.name }}</span>
+                            <span class="course-university">{{ item.course.university_name }}</span>
+                        </div>
+                        <span class="course-match">{{ item.match_score.score }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ url_for('courses') }}" class="btn btn-link">View All Courses</a>
+                {% else %}
+                <p class="empty-text">Enter marks to see course matches</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Subject Marks Chart -->
+        <div class="card chart-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-bar"></i> Subject Marks</h2>
+            </div>
+            <div class="card-body">
+                {% if subjects_marks %}
+                <canvas id="subjectChart"></canvas>
+                {% else %}
+                <p class="empty-text">Enter marks to see your chart</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- APS History Chart -->
+        <div class="card chart-card">
+            <div class="card-header">
+                <h2><i class="fas fa-chart-line"></i> APS History</h2>
+            </div>
+            <div class="card-body">
+                {% if aps_history|length > 1 %}
+                <canvas id="apsChart"></canvas>
+                {% else %}
+                <p class="empty-text">Track your APS over time to see progress</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ML Predictions -->
+    {% if ml_predictions %}
+    <div class="card ml-card">
+        <div class="card-header">
+            <h2><i class="fas fa-robot"></i> AI Recommendations</h2>
+            <span class="badge">Machine Learning</span>
+        </div>
+        <div class="card-body">
+            <p class="ml-disclaimer">Based on historical data patterns, these careers may suit you:</p>
+            <div class="ml-predictions">
+                {% for pred in ml_predictions %}
+                <div class="ml-item">
+                    <span class="ml-career">{{ pred.career }}</span>
+                    <span class="ml-confidence">{{ pred.confidence }}% match</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Improvement Suggestions -->
+    {% if subject_analysis.improvements %}
+    <div class="card improvement-card">
+        <div class="card-header">
+            <h2><i class="fas fa-lightbulb"></i> Improvement Suggestions</h2>
+        </div>
+        <div class="card-body">
+            <ul class="improvement-list">
+                {% for item in subject_analysis.improvements %}
+                <li class="improvement-item">
+                    <i class="fas fa-arrow-right"></i>
+                    {{ item.message }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if subjects_marks %}
+<script>
+    const subjectData = {{ subject_chart_data|safe }};
+    const apsData = {{ aps_chart_data|safe }};
+</script>
+{% endif %}
+{% endblock %}

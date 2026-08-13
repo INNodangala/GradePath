@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}{{ career_name }} - Career Guidance{% endblock %}
+
+{% block content %}
+<div class="career-detail-page">
+    <div class="page-header">
+        <a href="{{ url_for('careers') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Careers
+        </a>
+        <h1><i class="fas fa-briefcase"></i> {{ career_name }}</h1>
+    </div>
+
+    <div class="career-grid">
+        <div class="card main-card">
+            <div class="card-body">
+                <p class="career-description">{{ career_info.description }}</p>
+                
+                {% if advice %}
+                <div class="match-section">
+                    <h3>Your Match</h3>
+                    <div class="match-display">
+                        <span class="match-value">{{ advice.match_percentage }}%</span>
+                        <span class="match-label">Estimated Fit</span>
+                    </div>
+                    <p class="match-explanation">{{ advice.overall_advice }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if advice %}
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-check-circle"></i> Your Strengths</h2>
+            </div>
+            <div class="card-body">
+                {% if advice.current_strengths %}
+                <ul class="strength-list">
+                    {% for strength in advice.current_strengths %}
+                    <li><i class="fas fa-star"></i> {{ strength }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">Keep working on your subjects to build strengths</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-arrow-up"></i> Areas to Improve</h2>
+            </div>
+            <div class="card-body">
+                {% if advice.areas_to_improve %}
+                <ul class="improve-list">
+                    {% for area in advice.areas_to_improve %}
+                    <li><i class="fas fa-exclamation-circle"></i> {{ area }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty-text">Great job! Your profile is strong for this career</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-book"></i> Recommended Subjects</h2>
+            </div>
+            <div class="card-body">
+                <div class="subject-tags">
+                    {% for subject in career_info.recommended_subjects %}
+                    <span class="subject-tag">{{ subject }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-graduation-cap"></i> Related Courses</h2>
+            </div>
+            <div class="card-body">
+                <ul class="course-list">
+                    {% for course in career_info.related_courses %}
+                    <li>{{ course }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-tools"></i> Skills Needed</h2>
+            </div>
+            <div class="card-body">
+                <div class="skills-list">
+                    {% for skill in career_info.skills_needed %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if career_info.work_settings %}
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-building"></i> Work Settings</h2>
+            </div>
+            <div class="card-body">
+                <ul class="work-list">
+                    {% for setting in career_info.work_settings %}
+                    <li><i class="fas fa-map-marker-alt"></i> {{ setting }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if career_info.salary_range %}
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-money-bill-wave"></i> Salary Range (SA)</h2>
+            </div>
+            <div class="card-body">
+                <p class="salary-info">{{ career_info.salary_range }}</p>
+                <small>Salaries vary by experience, location, and employer</small>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

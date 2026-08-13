@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.name }} - GradePath{% endblock %}
+
+{% block content %}
+<div class="course-detail-page">
+    <div class="page-header">
+        <a href="{{ url_for('courses') }}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to Courses
+        </a>
+        <h1><i class="fas fa-book"></i> {{ course.name }}</h1>
+        <p class="course-subtitle">{{ course.university_name }} | {{ course.faculty }}</p>
+    </div>
+
+    <div class="course-grid">
+        <div class="card main-card">
+            <div class="card-body">
+                {% if course.description %}
+                <p class="course-description">{{ course.description }}</p>
+                {% endif %}
+                
+                <div class="course-stats">
+                    <div class="stat">
+                        <label>Minimum APS</label>
+                        <span class="stat-value">{{ course.minimum_aps }}</span>
+                    </div>
+                    <div class="stat">
+                        <label>Your APS</label>
+                        <span class="stat-value {% if user_aps >= course.minimum_aps %}stat-success{% else %}stat-danger{% endif %}">
+                            {{ user_aps }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card eligibility-card">
+            <div class="card-header">
+                <h2><i class="fas fa-clipboard-check"></i> Your Eligibility</h2>
+            </div>
+            <div class="card-body">
+                {% set status_info = format_eligibility_status(eligibility.status) %}
+                <div class="eligibility-status status-{{ eligibility.status }}">
+                    <i class="fas {{ status_info.icon }}"></i>
+                    <span class="status-label">{{ status_info.label }}</span>
+                </div>
+                
+                <p class="eligibility-message">{{ eligibility.message }}</p>
+                
+                {% if eligibility.near_misses %}
+                <div class="near-misses">
+                    <strong>Almost there:</strong>
+                    {% for req in eligibility.near_misses %}
+                    <p>{{ req.subject }}: You have {{ req.student_mark }}%, need {{ req.minimum_mark }}%</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card match-card">
+            <div class="card-header">
+                <h2><i class="fas fa-percentage"></i> Course Match</h2>
+            </div>
+            <div class="card-body">
+                <div class="match-display">
+                    <span class="match-value">{{ match_score.score }}%</span>
+                    <span class="match-label">Estimated Fit</span>
+                </div>
+                
+                <p class="match-explanation">{{ match_score.explanation }}</p>
+                
+                {% if match_score.factors %}
+                <div class="match-factors">
+                    <strong>Factors:</strong>
+                    <ul>
+                        {% for factor in match_score.factors[:5] %}
+                        <li>{{ factor }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card requirements-card">
+            <div class="card-header">
+                <h2><i class="fas fa-list-check"></i> Requirements</h2>
+            </div>
+            <div class="card-body">
+                {% if requirements %}
+                <div class="requirements-list">
+                    {% for req in requirements %}
+                    <div class="req-item {% if subjects_marks.get(req.subject, 0) >= req.minimum_mark %}req-met{% else %}req-not-met{% endif %}">
+                        <div class="req-subject">
+                            <strong>{{ req.subject }}</strong>
+                            {% if req.is_required %}
+                            <span class="required-badge">Required</span>
+                            {% endif %}
+                        </div>
+                        <div class="req-marks">
+                            <span>Your mark: {{ subjects_marks.get(req.subject, 0) }}%</span>
+                            <span>Required: {{ req.minimum_mark }}%</span>
+                        </div>
+                        {% if req.notes %}
+                        <p class="req-notes">{{ req.notes }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-text">No specific subject requirements listed</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if improvements %}
+        <div class="card improvements-card">
+            <div class="card-header">
+                <h2><i class="fas fa-arrow-up"></i> How to Improve</h2>
+            </div>
+            <div class="card-body">
+                <ul class="improvement-list">
+                    {% for item in improvements %}
+                    <li class="improvement-item">
+                        <i class="fas fa-arrow-right"></i>
+                        {{ item.message }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-body">
+                <a href="{{ url_for('university_detail', uni_id=course.university_id) }}" class="btn btn-secondary">
+                    <i class="fas fa-university"></i> View All Courses at {{ course.university_name }}
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <div>
+            <strong>Disclaimer:</strong> This match score is an estimate based on your current profile. 
+            Requirements can change. Always confirm the latest requirements with the university before applying.
+        </div>
+    </div>
+</div>
+{% endblock %}

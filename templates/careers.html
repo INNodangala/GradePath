@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Career Guidance - GradePath{% endblock %}
+
+{% block content %}
+<div class="careers-page">
+    <div class="page-header">
+        <h1><i class="fas fa-briefcase"></i> Career Guidance</h1>
+        <p>Explore careers that match your subjects and interests</p>
+    </div>
+
+    {% if not subjects_marks %}
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="fas fa-chart-bar"></i>
+            <h3>No Marks Entered Yet</h3>
+            <p>Enter your subject marks to see personalised career recommendations</p>
+            <a href="{{ url_for('results') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Enter Your Marks
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="career-grid">
+        {% for match in career_matches %}
+        <div class="career-card">
+            <div class="career-header">
+                <h3>{{ match.career }}</h3>
+                <span class="match-badge {% if match.match_percentage >= 70 %}match-high{% elif match.match_percentage >= 50 %}match-medium{% else %}match-low{% endif %}">
+                    {{ match.match_percentage }}%
+                </span>
+            </div>
+            
+            <div class="career-match-bar">
+                <div class="match-fill" style="width: {{ match.match_percentage }}%"></div>
+            </div>
+            
+            <div class="career-details">
+                {% if match.reasons %}
+                <div class="reasons">
+                    <strong>Why it matches:</strong>
+                    <ul>
+                        {% for reason in match.reasons[:3] %}
+                        <li><i class="fas fa-check"></i> {{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                {% if match.improvements %}
+                <div class="improvements">
+                    <strong>How to improve:</strong>
+                    <ul>
+                        {% for improvement in match.improvements[:2] %}
+                        <li><i class="fas fa-arrow-up"></i> {{ improvement }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            
+            <a href="{{ url_for('career_detail', career_name=match.career) }}" class="btn btn-link">
+                Learn More <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

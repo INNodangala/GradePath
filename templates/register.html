@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - GradePath{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fas fa-graduation-cap auth-icon"></i>
+            <h1>Join GradePath</h1>
+            <p>Start your academic guidance journey</p>
+        </div>
+
+        <form method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-user"></i> Username
+                </label>
+                <input type="text" id="username" name="username" required 
+                       placeholder="Choose a username" value="{{ username|default('') }}"
+                       minlength="3" autocomplete="username">
+                <small>At least 3 characters</small>
+            </div>
+
+            <div class="form-group">
+                <label for="grade">
+                    <i class="fas fa-school"></i> Grade
+                </label>
+                <select id="grade" name="grade" required>
+                    <option value="9" {% if grade|default(9) == 9 %}selected{% endif %}>Grade 9</option>
+                    <option value="10" {% if grade|default(9) == 10 %}selected{% endif %}>Grade 10</option>
+                    <option value="11" {% if grade|default(9) == 11 %}selected{% endif %}>Grade 11</option>
+                    <option value="12" {% if grade|default(9) == 12 %}selected{% endif %}>Grade 12</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <input type="password" id="password" name="password" required 
+                       placeholder="Create a password" minlength="6" autocomplete="new-password">
+                <small>At least 6 characters</small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                <input type="password" id="confirm_password" name="confirm_password" required 
+                       placeholder="Confirm your password" autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('login') }}">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
